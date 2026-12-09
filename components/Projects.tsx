@@ -35,6 +35,8 @@ interface Project {
   details?: string;
   participants?: string;
   period?: string;
+  /** 진행 중인 프로젝트면 "ongoing" (카드·모달에 "진행 중" 배지 표시) */
+  status?: "ongoing";
   detailSections?: ProjectDetail[];
   githubUrl?: string;
   liveUrl?: string;
@@ -68,6 +70,77 @@ function getProjectTechnologies(project: Project): ProjectTechnology[] {
 }
 
 const projects: Project[] = [
+  {
+    title: "F1(포뮬러원) 대시보드",
+    kind: "personal",
+    status: "ongoing",
+    period: "2026.11 ~ 진행 중",
+    highlights: [
+      "서버 컴포넌트 전환 · 브라우저 외부 API 요청 12건 → 0건",
+      "LLM tool calling 에이전트 (Gemini API)",
+      "선수별 시즌 누적 포인트 차트",
+    ],
+    description:
+      "레이스 일정·결과·챔피언십 순위를 보여주는 F1 대시보드 — 측정 기반으로 구조를 고치고, 실제 데이터를 조회해 답하는 AI 질문 기능을 붙인 개인 프로젝트",
+    technologies: [
+      { name: "Next.js", label: "Next.js 14 (App Router)" },
+      { name: "typescript", label: "TypeScript" },
+      { name: "React.js", label: "React 18" },
+      { name: "tailwind css", label: "Tailwind CSS" },
+      { name: "Recharts", label: "Recharts" },
+      { name: "Gemini API", label: "Gemini API (@google/genai)" },
+      { name: "Radix UI", label: "Radix UI Themes" },
+      { name: "Lighthouse", label: "Lighthouse" },
+    ],
+    details:
+      "Jolpica·OpenF1 API로 시즌 일정, 최근 레이스 결과(프렉티스·퀄리파잉·스프린트·레이스), 챔피언십 순위를 보여주는 대시보드입니다. 배포해둔 프로젝트를 다시 열어 고치기 전에 먼저 측정하고, 같은 조건으로 다시 재서 확인한 것만 성과로 기록하며 고도화하고 있습니다. 오른쪽 아래 AI 질문 위젯은 LLM이 사이트의 조회 함수를 직접 골라 호출해 실제 데이터로 답합니다.",
+    participants: "1명 (개인 프로젝트 · 기획·설계·프론트엔드 전반)",
+    liveUrl: "https://formula1-dashboard.vercel.app/",
+    coverImage: "/projects/f1-dashboard-overview-poster.jpg",
+    screenshots: ["/projects/f1-dashboard-overview.mp4"],
+    detailSections: [
+      {
+        title: "홈 서버 컴포넌트 전환 (측정 기반)",
+        items: [
+          "서버 컴포넌트가 조회·가공하고 클라이언트는 탭·더 보기·hover만 맡도록 분리, 변환 로직은 순수 함수로 분리",
+          "프로덕션 빌드·Lighthouse mobile 5회 같은 조건 비교: 브라우저 외부 API 요청 12건 → 0건, 전체 요청 80 → 62, CLS 0.0884 → 0",
+          "LCP는 2407 → 1284ms였지만 5회 중 1회가 튀고 구간 합계와 맞지 않아, 요청 수·CLS를 주된 근거로 기록",
+          "빌드 중 정적 생성에서 OpenF1 429로 빌드가 실패 → 탭별 실패 처리와 재시도 3회로 대응",
+        ],
+      },
+      {
+        title: "LLM tool calling 에이전트",
+        items: [
+          "포디움·드라이버 순위·시즌 일정·지난 레이스 조회 함수 4개를 tool로 연결",
+          "함수 요청이 없을 때까지 반복하는 에이전트 루프(최대 5회)로 조합 질문(예: 1위 선수의 포디움) 처리",
+          "API 키는 서버 라우트에만 두고, tool 설명은 실제 반환값만 적어 추측 답변을 방지",
+          "시스템 프롬프트로 F1 무관 질문은 거절, 조회할 수 없는 정보는 추측하지 않고 안내",
+        ],
+      },
+      {
+        title: "데이터 상태 처리",
+        items: [
+          "'아직 경기 전'과 '조회 실패'를 구분해 실패한 탭에만 실패 안내 표시",
+          "시즌 종료 후 Jolpica에 다음 시즌 일정이 없으면 OpenF1 일정으로 대체해 다음 시즌 첫 레이스 표시",
+          "결과 화면은 FP1이 시작된 주말을 기준으로 표시하고, 퀄리파잉 기록이 비면 OpenF1 기록으로 보완",
+        ],
+      },
+      {
+        title: "시즌 누적 포인트 차트",
+        items: [
+          "선 25개가 겹쳐 읽히지 않아 후보 7개를 실제 시즌 데이터로 목업해 비교",
+          "모바일에서도 읽히는지를 기준으로 기본 상위 5명 강조 + 선수 선택 토글로 결정",
+        ],
+      },
+      {
+        title: "AI와 일하는 방식",
+        items: [
+          "Claude Code 서브에이전트를 계획·코드 검토·성능 측정 역할로 나누고 각각 하지 말아야 할 일을 정함",
+          "페이지 구성과 폴더 구조는 직접 설계하고, 결정과 이유를 프로젝트 규칙 문서(CLAUDE.md)에 기록",
+        ],
+      },
+    ],
+  },
   {
     title: "WinCL Monitoring",
     kind: "company",
@@ -434,71 +507,6 @@ const projects: Project[] = [
     ],
   },
   {
-    title: "F1(포뮬러원) 대시보드",
-    kind: "personal",
-    highlights: [
-      "OpenF1 API 기반 대시보드",
-      "레이스 결과·순위·드라이버 차트",
-      "RSS 뉴스 연동",
-    ],
-    description:
-      "레이스 일정·결과·챔피언십 순위·뉴스·드라이버 정보를 한 화면에서 보는 대시보드형 웹앱",
-    technologies: [
-      { name: "Next.js", label: "Next.js 14 (App Router)" },
-      { name: "typescript", label: "TypeScript" },
-      { name: "React.js", label: "React 18" },
-      { name: "tailwind css", label: "Tailwind CSS" },
-      { name: "Recharts", label: "Recharts" },
-      { name: "lucide-react", label: "Lucide React" },
-      { name: "react-icons", label: "react-icons" },
-      { name: "rss-parser", label: "rss-parser" },
-      { name: "ESLint", label: "ESLint (eslint-config-next)" },
-    ],
-    details:
-      "포뮬러1 레이스 일정, 최근 경기 결과, 챔피언십 순위(드라이버·컨스트럭터), 최신 뉴스, 드라이버 정보를 한 곳에서 볼 수 있는 대시보드형 웹 애플리케이션입니다. 사용자가 여러 페이지를 헤매지 않고 시즌 흐름을 빠르게 파악하도록 하는 것을 목표로 합니다.",
-    participants: "1명 (개인 프로젝트 · 기획·설계·프론트엔드 전반)",
-    screenshots: [
-      "/projects/f1-dashboard-brand.png",
-      "/projects/f1-dashboard-home.png",
-    ],
-    liveUrl: "https://formula1-dashboard.vercel.app/",
-    galleryLayout: "vertical",
-    detailSections: [
-      {
-        title: "레이스·시즌 정보",
-        items: [
-          "다가오는 레이스 일정, 서킷·국가 플래그 등 시각 요소와 함께 일정 정보를 제공",
-          "최근 레이스 결과를 테이블·탭 등으로 확인할 수 있도록 구성",
-        ],
-      },
-      {
-        title: "순위·드라이버",
-        items: [
-          "드라이버·컨스트럭터 챔피언십 순위를 표시",
-          "홈에는 포디움·드라이버 카드 슬라이더 등 몰입감 있는 섹션을 두어 시즌 하이라이트를 강조",
-        ],
-      },
-      {
-        title: "뉴스",
-        items: [
-          "RSS를 활용해 F1 관련 최신 소식을 대시보드 내에서 확인할 수 있게 구성",
-        ],
-      },
-      {
-        title: "아키텍처·코드 구조",
-        items: [
-          "App Router 기준으로 app/ 라우팅과 components/ 단위 모듈(네비게이션, 레이스 일정·결과, 순위, 뉴스, 드라이버 등)로 역할을 나누어 유지보수와 확장이 쉬운 형태를 지향",
-        ],
-      },
-      {
-        title: "향후 계획 (README 기준)",
-        items: [
-          "다크 모드, 커뮤니티, 위젯 형태 개발 등 기능을 단계적으로 추가할 예정",
-        ],
-      },
-    ],
-  },
-  {
     title: "나의 포트폴리오 사이트",
     kind: "personal",
     description: "Next.js App router 활용하여 웹사이트 개발",
@@ -534,6 +542,16 @@ function KindBadge({ kind }: { kind?: Project["kind"] }) {
       }`}
     >
       {isCompany ? "회사" : "개인"}
+    </span>
+  );
+}
+
+function StatusBadge({ status }: { status?: Project["status"] }) {
+  if (status !== "ongoing") return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" aria-hidden />
+      진행 중
     </span>
   );
 }
@@ -707,6 +725,7 @@ export default function Projects() {
                   <div className="flex flex-1 flex-col p-5">
                     <div className="mb-2 flex items-center gap-2">
                       <KindBadge kind={project.kind} />
+                      <StatusBadge status={project.status} />
                       <h3 className="truncate font-display text-xl font-bold uppercase tracking-tight text-gray-900 transition-colors group-hover:text-blue-600">
                         {project.title}
                       </h3>
@@ -776,6 +795,7 @@ export default function Projects() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <KindBadge kind={selectedProjectData.kind} />
+                      <StatusBadge status={selectedProjectData.status} />
                       <h2 className="truncate text-2xl font-bold text-gray-800">
                         {selectedProjectData.title}
                       </h2>
