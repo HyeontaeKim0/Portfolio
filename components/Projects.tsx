@@ -24,6 +24,8 @@ interface ProjectTechnologyGroup {
 
 interface Project {
   title: string;
+  /** true면 목록에서 숨김 (데이터는 남겨둠) */
+  hidden?: boolean;
   /** 회사 프로젝트 / 개인 프로젝트 구분 배지 */
   kind?: "company" | "personal";
   /** 핵심 성과 (카드에는 첫 번째만, 모달에는 최대 3개 강조) */
@@ -381,6 +383,8 @@ const projects: Project[] = [
   },
   {
     title: "SOOM",
+    // 2026-12-15: SUNDAY PPATTA로 전환 중이라 일단 숨김
+    hidden: true,
     kind: "personal",
     highlights: [
       "익명 커뮤니티 MVP 배포",
@@ -660,6 +664,7 @@ export default function Projects() {
 
           <div className="grid gap-8 md:grid-cols-2">
             {projects.map((project, index) => {
+              if (project.hidden) return null;
               if (filter !== "all" && project.kind !== filter) return null;
               const thumbnail = getProjectThumbnail(project);
               const previewVideo = project.screenshots?.find(isVideo);
